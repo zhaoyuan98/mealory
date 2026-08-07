@@ -1,0 +1,74 @@
+# XcodeGen spec — bootstrap only.
+#
+# The project was authored on a machine without Xcode, so this file exists to
+# generate a guaranteed-valid FoodMemory.xcodeproj on the Mac:
+#
+#     brew install xcodegen && xcodegen generate
+#
+# Source folders are referenced as whole paths, so new .swift files are picked up
+# with no project-file edit. See docs/BOOTSTRAP.md for the tool-free alternative.
+
+name: FoodMemory
+
+options:
+  bundleIdPrefix: com.zhaoyuan
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    IPHONEOS_DEPLOYMENT_TARGET: "26.0"
+
+targets:
+  FoodMemory:
+    type: application
+    platform: iOS
+    sources:
+      - path: FoodMemory
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.zhaoyuan.foodmemory
+        PRODUCT_NAME: Food Memory
+        CURRENT_PROJECT_VERSION: 1
+        MARKETING_VERSION: "0.1"
+        GENERATE_INFOPLIST_FILE: YES
+        ENABLE_PREVIEWS: YES
+        # iPhone, portrait only — see docs/plan-phase-1-3.md §1
+        TARGETED_DEVICE_FAMILY: "1"
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        # Camera / location strings are added in M4 and Phase 5, not before —
+        # iOS rejects a build declaring a permission it never requests.
+
+  FoodMemoryTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: FoodMemoryTests
+    dependencies:
+      - target: FoodMemory
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.zhaoyuan.foodmemory.tests
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  FoodMemory:
+    build:
+      targets:
+        FoodMemory: all
+        FoodMemoryTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      gatherCoverageData: true
+      targets:
+        - FoodMemoryTests

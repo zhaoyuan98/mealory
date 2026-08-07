@@ -11,10 +11,15 @@ devices.
 
 ## Status
 
-Pre-implementation. Architecture planned, no code yet.
+**M0 — runnable photo journal with sample data.** Navigation, timeline, detail screen
+and the pure domain layer are written; persistence, camera, AI and location are not.
+
+Authored on Windows, so **nothing here has been compiled yet.** Start with
+[docs/BOOTSTRAP.md](docs/BOOTSTRAP.md).
 
 - [docs/spec.md](docs/spec.md) — product specification
 - [docs/plan-phase-1-3.md](docs/plan-phase-1-3.md) — technical plan for Phases 1–3
+- [docs/BOOTSTRAP.md](docs/BOOTSTRAP.md) — generating the Xcode project and first build
 
 ## Stack
 
