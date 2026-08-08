@@ -8,8 +8,7 @@ struct TimelineView: View {
     @Query(sort: \FoodExperience.timestamp, order: .reverse)
     private var experiences: [FoodExperience]
 
-    @State private var isPresentingNewMeal = false
-    @State private var newMealDraft = ExperienceDraft.new(at: Date())
+    @State private var isPresentingCapture = false
     @State private var saveError: String?
 
     var body: some View {
@@ -28,21 +27,15 @@ struct TimelineView: View {
                 }
                 .overlay(alignment: .bottomTrailing) {
                     LogFoodButton {
-                        newMealDraft = ExperienceDraft.new(at: Date())
-                        isPresentingNewMeal = true
+                        isPresentingCapture = true
                     }
                     .padding(.trailing, 20)
                     .padding(.bottom, 24)
                 }
-                .sheet(isPresented: $isPresentingNewMeal) {
-                    // The camera flow replaces this sheet at M4; the form stays, as the
-                    // confirm screen behind the shutter.
-                    MealFormView(
-                        mode: .create,
-                        draft: $newMealDraft,
-                        onSave: saveNewMeal,
-                        onCancel: { isPresentingNewMeal = false }
-                    )
+                .fullScreenCover(isPresented: $isPresentingCapture) {
+                    // A self-contained task flow, so it takes the whole screen rather than
+                    // a sheet the camera would have to be presented on top of.
+                    CaptureFlowView()
                 }
                 .alert("Could not save", isPresented: showingError) {
                     Button("OK") { saveError = nil }
@@ -79,7 +72,10 @@ struct TimelineView: View {
 
             ForEach(experiences) { experience in
                 NavigationLink(value: experience) {
-                    TimelineCard(experience: experience.snapshot)
+                    TimelineCard(
+                        experience: experience.snapshot,
+                        thumbnailData: experience.thumbnailData
+                    )
                 }
                 .buttonStyle(.plain)
                 .contextMenu {
@@ -116,15 +112,6 @@ struct TimelineView: View {
                 }
             }
         )
-    }
-
-    private func saveNewMeal() {
-        do {
-            _ = try ExperienceRepository(context: context).create(from: newMealDraft)
-            isPresentingNewMeal = false
-        } catch {
-            saveError = error.localizedDescription
-        }
     }
 
     private func delete(_ experience: FoodExperience) {

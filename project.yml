@@ -44,8 +44,10 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
-        # Camera / location strings are added in M4 and Phase 5, not before —
-        # iOS rejects a build declaring a permission it never requests.
+        INFOPLIST_KEY_NSCameraUsageDescription: Mealory uses the camera to photograph your meals.
+        # No photo-library string is needed — PhotosPicker runs out of process and requires
+        # no permission at all. The location string arrives with Phase 5, not before: iOS
+        # rejects a build declaring a permission it never requests.
 
   MealoryTests:
     type: bundle.unit-test

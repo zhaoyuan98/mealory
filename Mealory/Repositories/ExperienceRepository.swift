@@ -98,6 +98,10 @@ struct ExperienceRepository {
         experience.priceMinorUnits = draft.priceMinorUnits
         experience.currencyCode = draft.currencyCode
         experience.coordinate = draft.coordinate
+        // The bytes are already written; a replaced or removed photo leaves its old file
+        // behind for the launch sweep rather than risking a half-failed two-store delete.
+        experience.photoFileName = draft.photoFileName
+        experience.thumbnailData = draft.thumbnailData
 
         let tags = draft.tags.deduplicatedTags
         experience.tags = tags

@@ -7,10 +7,15 @@ struct ExperienceDetailView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
 
+    @Environment(\.photoStore) private var photoStore
+
     @State private var isEditing = false
     @State private var editingDraft = ExperienceDraft(timestamp: Date())
     @State private var isConfirmingDelete = false
     @State private var saveError: String?
+    @State private var photoRequest: PhotoSourceRequest?
+    @State private var replacementPreviewData: Data?
+    @State private var isStoringPhoto = false
 
     private var snapshot: ExperienceSnapshot {
         return experience.snapshot
@@ -19,7 +24,12 @@ struct ExperienceDetailView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                MealPhoto(reference: snapshot.photoReference, height: 320)
+                MealPhotoView(
+                    fileName: experience.photoFileName,
+                    thumbnailData: experience.thumbnailData,
+                    assetReference: snapshot.photoReference,
+                    height: 320
+                )
 
                 VStack(alignment: .leading, spacing: 16) {
                     header
@@ -38,6 +48,7 @@ struct ExperienceDetailView: View {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Edit") {
                     editingDraft = experience.draft
+                    replacementPreviewData = nil
                     isEditing = true
                 }
             }
@@ -66,8 +77,41 @@ struct ExperienceDetailView: View {
             mode: .edit,
             draft: $editingDraft,
             onSave: saveEdits,
-            onCancel: { isEditing = false }
+            onCancel: { isEditing = false },
+            photoSlot: PhotoSlot(
+                previewData: replacementPreviewData,
+                thumbnailData: editingDraft.thumbnailData,
+                isStoring: isStoringPhoto,
+                onChange: { photoRequest = .chooser },
+                onRemove: {
+                    replacementPreviewData = nil
+                    editingDraft.removePhoto()
+                }
+            )
         )
+        .photoSourcePicker(
+            request: $photoRequest,
+            onPicked: replacePhoto,
+            onError: { message in saveError = message }
+        )
+    }
+
+    /// The replaced file is left on disk for the launch sweep — deleting it here would mean
+    /// a two-store operation that can half-fail, and losing the old photo if the edit is
+    /// then cancelled.
+    private func replacePhoto(_ captured: CapturedPhoto) {
+        replacementPreviewData = captured.originalData
+        isStoringPhoto = true
+        Task {
+            do {
+                let stored = try await photoStore.save(captured)
+                editingDraft.attach(stored)
+            } catch {
+                saveError = "That photo could not be saved."
+                replacementPreviewData = nil
+            }
+            isStoringPhoto = false
+        }
     }
 
     private var header: some View {

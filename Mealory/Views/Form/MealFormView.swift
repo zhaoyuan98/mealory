@@ -22,6 +22,8 @@ struct MealFormView: View {
     @Binding var draft: ExperienceDraft
     let onSave: () -> Void
     let onCancel: () -> Void
+    /// Absent when there is nowhere to put a photo — the form is usable without one.
+    var photoSlot: PhotoSlot?
 
     @State private var priceText: String = ""
     @State private var tagsText: String = ""
@@ -29,6 +31,7 @@ struct MealFormView: View {
     var body: some View {
         NavigationStack {
             Form {
+                photoSection
                 ratingSection
                 whatSection
                 whereSection
@@ -56,6 +59,19 @@ struct MealFormView: View {
         }
     }
 
+    @ViewBuilder
+    private var photoSection: some View {
+        if let photoSlot {
+            Section {
+                PhotoSlotView(slot: photoSlot)
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+            }
+        }
+    }
+
+    /// First, because it is the only field no model can ever infer — and from M4 it has to
+    /// be tappable before analysis has returned anything at all.
     private var ratingSection: some View {
         Section {
             StarRatingPicker(rating: $draft.rating)

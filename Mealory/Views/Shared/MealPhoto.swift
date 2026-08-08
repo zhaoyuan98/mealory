@@ -1,16 +1,17 @@
 import SwiftUI
 
-/// Renders a meal photo, degrading to a placeholder when there is none.
-///
-/// The missing-photo path is not only for M0's sample data: a meal can legitimately
-/// be saved without a photo, so every photo surface needs this fallback.
-struct MealPhoto: View {
-    let reference: String?
+/// Renders whatever photo bytes are to hand, degrading to a placeholder when there are
+/// none — a meal without a photo is a legitimate record, not an error state.
+struct MealThumbnail: View {
+    /// The stored thumbnail derivative, or freshly captured bytes.
+    var data: Data?
+    /// An asset-catalog name, used only by SwiftUI Previews.
+    var assetReference: String?
     var height: CGFloat?
     var cornerRadius: CGFloat = 0
 
     var body: some View {
-        photoOrPlaceholder
+        content
             .frame(maxWidth: .infinity)
             .frame(height: height)
             .clipped()
@@ -18,29 +19,58 @@ struct MealPhoto: View {
     }
 
     @ViewBuilder
-    private var photoOrPlaceholder: some View {
-        if let image = loadedImage {
+    private var content: some View {
+        if let image = MealImageLoader.image(data: data, assetReference: assetReference) {
             image
                 .resizable()
                 .aspectRatio(contentMode: .fill)
         } else {
-            placeholder
+            MealPhotoPlaceholder()
+        }
+    }
+}
+
+/// Shows the thumbnail immediately, then swaps in the full-size file once it has loaded.
+///
+/// This is what the two derivatives from §7.2 buy: the screen is never blank, and the
+/// larger read happens off the main thread while the user is already looking at something.
+struct MealPhotoView: View {
+    let fileName: String?
+    let thumbnailData: Data?
+    var assetReference: String?
+    var height: CGFloat?
+
+    @Environment(\.photoStore) private var photoStore
+    @State private var fullSizeData: Data?
+
+    var body: some View {
+        MealThumbnail(
+            data: fullSizeData ?? thumbnailData,
+            assetReference: assetReference,
+            height: height
+        )
+        .task(id: fileName) {
+            await loadFullSize()
         }
     }
 
-    /// M0 loads from the asset catalog. At M3 this becomes an async read from the
-    /// photo store, keyed by file name.
-    private var loadedImage: Image? {
-        guard let reference, !reference.isEmpty else {
-            return nil
+    private func loadFullSize() async {
+        fullSizeData = nil
+        guard let fileName else {
+            return
         }
-        guard UIImage(named: reference) != nil else {
-            return nil
+        do {
+            fullSizeData = try await photoStore.loadDisplayImageData(fileName: fileName)
+        } catch {
+            // The thumbnail is already on screen, so a missing file degrades quietly
+            // rather than replacing the meal with an error.
+            fullSizeData = nil
         }
-        return Image(reference)
     }
+}
 
-    private var placeholder: some View {
+struct MealPhotoPlaceholder: View {
+    var body: some View {
         ZStack {
             LinearGradient(
                 colors: [Color(.systemGray5), Color(.systemGray4)],
@@ -54,10 +84,25 @@ struct MealPhoto: View {
     }
 }
 
+private enum MealImageLoader {
+    static func image(data: Data?, assetReference: String?) -> Image? {
+        if let data, let decoded = UIImage(data: data) {
+            return Image(uiImage: decoded)
+        }
+        guard let assetReference, !assetReference.isEmpty else {
+            return nil
+        }
+        guard UIImage(named: assetReference) != nil else {
+            return nil
+        }
+        return Image(assetReference)
+    }
+}
+
 #Preview {
     VStack(spacing: 16) {
-        MealPhoto(reference: nil, height: 200, cornerRadius: 16)
-        MealPhoto(reference: "missing-asset", height: 120, cornerRadius: 16)
+        MealThumbnail(data: nil, height: 200, cornerRadius: 16)
+        MealThumbnail(data: nil, assetReference: "missing-asset", height: 120, cornerRadius: 16)
     }
     .padding()
 }

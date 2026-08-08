@@ -3,10 +3,18 @@ import SwiftUI
 /// One meal in the journal: photo carries the card, text sits quietly underneath.
 struct TimelineCard: View {
     let experience: ExperienceSnapshot
+    /// Passed separately rather than carried on the snapshot: snapshots feed bulk
+    /// aggregation from Phase 6, and 30 KB of image data times thousands of meals would
+    /// turn a cheap in-memory pass into hundreds of megabytes.
+    var thumbnailData: Data?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            MealPhoto(reference: experience.photoReference, height: 240)
+            MealThumbnail(
+                data: thumbnailData,
+                assetReference: experience.photoReference,
+                height: 240
+            )
             details
         }
         .background(Color(.secondarySystemGroupedBackground))

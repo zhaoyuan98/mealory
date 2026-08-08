@@ -21,6 +21,11 @@ struct ExperienceDraft: Hashable, Sendable {
     var priceMinorUnits: Int?
     var currencyCode: String?
 
+    /// Set once the photo store has written the file, so saving a draft never waits on
+    /// image encoding. Nil means the meal has no photo, which is allowed.
+    var photoFileName: String?
+    var thumbnailData: Data?
+
     /// Fields the user has typed into. Late-arriving analyzer suggestions may only
     /// fill fields absent from this set, or analysis completing after an edit would
     /// silently overwrite the correction. See docs/plan-phase-1-3.md §8.
@@ -47,7 +52,9 @@ struct ExperienceDraft: Hashable, Sendable {
         coordinate: Coordinate? = nil,
         tags: [String] = [],
         priceMinorUnits: Int? = nil,
-        currencyCode: String? = nil
+        currencyCode: String? = nil,
+        photoFileName: String? = nil,
+        thumbnailData: Data? = nil
     ) {
         self.timestamp = timestamp
         self.foodName = foodName
@@ -61,6 +68,22 @@ struct ExperienceDraft: Hashable, Sendable {
         self.tags = tags
         self.priceMinorUnits = priceMinorUnits
         self.currencyCode = currencyCode
+        self.photoFileName = photoFileName
+        self.thumbnailData = thumbnailData
+    }
+
+    var hasPhoto: Bool {
+        return photoFileName != nil
+    }
+
+    mutating func attach(_ photo: StoredPhoto) {
+        photoFileName = photo.fileName
+        thumbnailData = photo.thumbnailData
+    }
+
+    mutating func removePhoto() {
+        photoFileName = nil
+        thumbnailData = nil
     }
 
     /// A draft for a meal happening now, with the meal type already guessed from the

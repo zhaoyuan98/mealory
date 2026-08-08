@@ -35,7 +35,9 @@ extension FoodExperience {
             coordinate: coordinate,
             tags: tags,
             priceMinorUnits: priceMinorUnits,
-            currencyCode: currencyCode
+            currencyCode: currencyCode,
+            photoFileName: photoFileName,
+            thumbnailData: thumbnailData
         )
     }
 }

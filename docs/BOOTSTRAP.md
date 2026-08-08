@@ -52,27 +52,32 @@ Or just press ⌘R in Xcode.
 Three tabs — Journal, Insights, Discover.
 
 Journal starts **empty**, with a prompt to log the first meal. The red camera button
-bottom-right opens a form: rating first, then food, restaurant, cuisine, meal type,
-date, tags, price and notes. Save, and the meal appears in the journal grouped under
-"Today". Tap it for the detail screen, where Edit and Delete both work. Long-press a
-card in the journal for a Delete shortcut.
+bottom-right opens the capture flow, which presents the camera straight away. Take a
+photo and you land on the confirm form: photo at the top, then rating, food, restaurant,
+cuisine, meal type, date, tags, price and notes. Save, and the meal appears in the
+journal grouped under "Today".
 
-**Fastest way to see it properly:** the ladybug menu top-right (Debug builds only) has
-**Seed sample meals**, which inserts six meals across several days. Two of them share a
-restaurant, so it also exercises dedupe.
+Cancel the camera instead and you stay on the form with an empty photo slot — tap it to
+choose from the library, or just save without a photo. Nothing is mandatory.
 
-Everything survives an app restart. That is the point of this milestone.
+Tap a card for the detail screen: full-size photo, all the fields, Edit and Delete.
+Editing can replace or remove the photo. Long-press a card in the journal for a Delete
+shortcut.
 
-**Photos will be grey placeholders** — no camera until M4, and binary image assets
-could not be authored on Windows. To see the journal as a photo journal, drop JPEGs
-into `Mealory/Resources/Assets.xcassets` named:
+Everything survives an app restart, photos included.
 
-```
-sample-ramen   sample-toast   sample-tacos   sample-pizza
-```
+**On the Simulator there is no camera.** The flow detects that and goes straight to the
+form; use the photo slot to pick from the simulator's built-in photo library. Test on a
+device to exercise the camera path.
 
-Those names are used by SwiftUI Previews only. Seeded meals have no photo, because the
-store has nowhere to put one until M3.
+**Fastest way to populate it:** the ladybug menu top-right (Debug builds only) has
+**Seed sample meals** — six meals across several days, two sharing a restaurant so
+dedupe gets exercised. Seeded meals have no photos, so they show the grey placeholder.
+
+`sample-ramen`, `sample-toast`, `sample-tacos` and `sample-pizza` in
+`Mealory/Resources/Assets.xcassets` are referenced by SwiftUI Previews only. Adding
+JPEGs under those names makes the Previews look real; the running app uses the photo
+store instead.
 
 ## 4. Expected first-run friction
 
@@ -83,6 +88,10 @@ Most likely causes of a build error, in rough order of likelihood:
 - `@Previewable @State` in `StarRatingPicker` and `MealFormView` previews — iOS 18+.
   Delete the preview if it fights you; it is not load-bearing.
 - `#Predicate` in the repositories — SwiftData's macro is fussy about captured values.
+- `CGImageSourceCreateThumbnailAtIndex` option keys in `ImageProcessing` — the
+  `[CFString: Any]` dictionary casts to `CFDictionary` are the fiddly part.
+- `.photosPicker(isPresented:selection:matching:)` in `PhotoSourcePicker`.
+- `await #expect(throws:)` in the photo tests — Swift Testing's async throwing form.
 - `.background(Color.accentColor, in: .circle)` in `LogFoodButton` — shorthand shape
   syntax. Fall back to `.background(Circle().fill(Color.accentColor))`.
 - `TextField(..., axis: .vertical)` with `lineLimit(3...8)` in `MealFormView`.
@@ -106,10 +115,18 @@ cannot enable iCloud entitlements. Worth confirming before planning that phase.
 
 ## 6. Where to pick up
 
-M0, M1 and M2 are written — spec Phase 1 and Phase 2 complete. Next is **M3 — photos**:
-`PhotoStore` and `FilePhotoStore`, image resizing, EXIF read-then-strip, and the
-`PhotosPicker` import path before the camera. See
-[plan-phase-1-3.md §7 and §14](plan-phase-1-3.md).
+M0 through M4 are written — **spec Phases 1, 2 and 3 complete**, which is the entire
+scope of [plan-phase-1-3.md](plan-phase-1-3.md). Next is **Phase 4 — AI analysis** behind
+the `FoodAnalyzer` protocol, mock first, then a real provider. That needs a new plan
+document; §2 and §9 of the existing one are the starting points.
+
+Before Phase 4, two things are worth checking on the Mac, because they change the
+analyzer design and neither could be verified from Windows:
+
+1. Whether the current Foundation Models SDK accepts **image** input or text only
+   (plan §2). Text-only means Vision produces labels first and the model structures them.
+2. That the on-device pipeline is fast enough to sit inside the 10–15 second budget with
+   a ~3 second timeout in front of it (plan §9).
 
 Two things to keep in mind while continuing:
 

@@ -11,9 +11,9 @@ devices.
 
 ## Status
 
-**Spec Phase 2 complete (milestones M0–M2).** Journal, detail screen, pure domain layer,
-SwiftData persistence, and create / edit / delete. Camera, AI, location and iCloud sync
-are not built yet.
+**Spec Phases 1–3 complete (milestones M0–M4).** Journal, detail screen, pure domain
+layer, SwiftData persistence, create / edit / delete, and photo capture from camera or
+library with app-owned storage. AI analysis, location and iCloud sync are not built yet.
 
 Authored on Windows, so **nothing here has been compiled yet.** Start with
 [docs/BOOTSTRAP.md](docs/BOOTSTRAP.md).
