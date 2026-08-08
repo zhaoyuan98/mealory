@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import FoodMemory
+@testable import Mealory
 
 /// These cover the rule that keeps spec §5's promise — "the user must always be able
 /// to correct AI-generated information" — from being broken by a late-arriving result.

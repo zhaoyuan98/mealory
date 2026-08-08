@@ -37,8 +37,8 @@ The table is the plan in one screen. Rationale follows in the numbered sections.
 |---|---|---|
 | Xcode | 26.x | Must match the iOS 26 SDK |
 | Template | iOS → App | — |
-| Product Name | `FoodMemory` | — |
-| Organization Identifier | `com.zhaoyuan` | Bundle ID `com.zhaoyuan.foodmemory` |
+| Product Name | `Mealory` | — |
+| Organization Identifier | `com.zhaoyuan` | Bundle ID `com.zhaoyuan.mealory` |
 | Interface | SwiftUI | — |
 | Language | Swift | — |
 | Storage | **None** | Wire SwiftData by hand; the template's boilerplate is noise |
@@ -65,8 +65,8 @@ The table is the plan in one screen. Rationale follows in the numbered sections.
 **Info.plist usage strings** — add only when the phase needs them, because iOS
 rejects a build that requests a permission it never uses:
 
-- Phase 3: `NSCameraUsageDescription` — *"Food Memory uses the camera to photograph your meals."*
-- Phase 5: `NSLocationWhenInUseUsageDescription` — *"Food Memory uses your location to suggest the restaurant you're at."*
+- Phase 3: `NSCameraUsageDescription` — *"Mealory uses the camera to photograph your meals."*
+- Phase 5: `NSLocationWhenInUseUsageDescription` — *"Mealory uses your location to suggest the restaurant you're at."*
 - Not needed: `NSPhotoLibraryUsageDescription`. SwiftUI's `PhotosPicker` runs
   out-of-process and requires no permission at all — a genuine privacy win, and a
   reason to prefer it over the older library picker.
@@ -338,8 +338,8 @@ place to live.
 Follows spec §13, with two additions:
 
 ```
-FoodMemory/
-├── App/                    FoodMemoryApp, RootView, ModelContainer setup
+Mealory/
+├── App/                    MealoryApp, RootView, ModelContainer setup
 ├── Models/                 @Model types, SchemaV1, migration plan
 ├── Domain/                 ← ADDED. Pure value types, zero framework imports:
 │                             ExperienceDraft, FoodAnalysis, FoodCandidate,
@@ -362,7 +362,7 @@ FoodMemory/
 │                             analytics logic nowhere, and it must not live in views
 ├── Utilities/              String normalisation, Date formatting, image resizing
 └── Resources/              Assets, sample images, Info.plist
-FoodMemoryTests/            mirrors the above
+MealoryTests/            mirrors the above
 ```
 
 `Domain/` is the load-bearing addition. Keeping pure value types in a folder that
@@ -684,7 +684,7 @@ Sizes are rough relative effort, not calendar estimates.
 *This is the answer to spec §19's "smallest possible first milestone".*
 
 - Xcode project per §1
-- `App/FoodMemoryApp.swift`, `App/RootView.swift` — `TabView`: Timeline / Insights / Discover
+- `App/MealoryApp.swift`, `App/RootView.swift` — `TabView`: Timeline / Insights / Discover
 - `Domain/` — `MealType`, `Coordinate`, `ExperienceDraft`
 - `Views/Home/TimelineView` — photo-centric list from `SampleData` (5 hardcoded entries, images in Assets)
 - `Views/Detail/ExperienceDetailView` — reached by `NavigationLink`

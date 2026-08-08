@@ -1,14 +1,14 @@
 # XcodeGen spec — bootstrap only.
 #
 # The project was authored on a machine without Xcode, so this file exists to
-# generate a guaranteed-valid FoodMemory.xcodeproj on the Mac:
+# generate a guaranteed-valid Mealory.xcodeproj on the Mac:
 #
 #     brew install xcodegen && xcodegen generate
 #
 # Source folders are referenced as whole paths, so new .swift files are picked up
 # with no project-file edit. See docs/BOOTSTRAP.md for the tool-free alternative.
 
-name: FoodMemory
+name: Mealory
 
 options:
   bundleIdPrefix: com.zhaoyuan
@@ -25,15 +25,15 @@ settings:
     IPHONEOS_DEPLOYMENT_TARGET: "26.0"
 
 targets:
-  FoodMemory:
+  Mealory:
     type: application
     platform: iOS
     sources:
-      - path: FoodMemory
+      - path: Mealory
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.zhaoyuan.foodmemory
-        PRODUCT_NAME: Food Memory
+        PRODUCT_BUNDLE_IDENTIFIER: com.zhaoyuan.mealory
+        PRODUCT_NAME: Mealory
         CURRENT_PROJECT_VERSION: 1
         MARKETING_VERSION: "0.1"
         GENERATE_INFOPLIST_FILE: YES
@@ -47,28 +47,28 @@ targets:
         # Camera / location strings are added in M4 and Phase 5, not before —
         # iOS rejects a build declaring a permission it never requests.
 
-  FoodMemoryTests:
+  MealoryTests:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - path: FoodMemoryTests
+      - path: MealoryTests
     dependencies:
-      - target: FoodMemory
+      - target: Mealory
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.zhaoyuan.foodmemory.tests
+        PRODUCT_BUNDLE_IDENTIFIER: com.zhaoyuan.mealory.tests
         GENERATE_INFOPLIST_FILE: YES
 
 schemes:
-  FoodMemory:
+  Mealory:
     build:
       targets:
-        FoodMemory: all
-        FoodMemoryTests: [test]
+        Mealory: all
+        MealoryTests: [test]
     run:
       config: Debug
     test:
       config: Debug
       gatherCoverageData: true
       targets:
-        - FoodMemoryTests
+        - MealoryTests

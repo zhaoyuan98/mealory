@@ -1,9 +1,10 @@
-# Personal Food Memory — iOS App
+# Mealory — Personal Food Memory (iOS App)
 
-> Original specification as authored by the project owner. Wording preserved;
-> only list/heading formatting was normalised into Markdown.
+> Original specification as authored by the project owner. Wording preserved; the
+> only edits are list/heading formatting normalised into Markdown, and the app name
+> changed from "Food Memory" to "Mealory".
 
-You are a senior iOS engineer and product architect. Help me build a native iOS app called Food Memory.
+You are a senior iOS engineer and product architect. Help me build a native iOS app called Mealory.
 
 ## 1. Product Vision
 
@@ -376,7 +377,7 @@ Choose a simple architecture appropriate for SwiftUI.
 A reasonable starting point is:
 
 ```
-FoodMemory/
+Mealory/
 ├── App/
 ├── Models/
 ├── Views/

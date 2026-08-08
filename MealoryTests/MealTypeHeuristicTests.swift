@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import FoodMemory
+@testable import Mealory
 
 struct MealTypeHeuristicTests {
     @Test(arguments: [

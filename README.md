@@ -1,4 +1,4 @@
-# Food Memory
+# Mealory
 
 A personal iOS food diary. Photograph a meal, let the app work out what and where it
 was, correct it, rate it — and build a long-term, private record of what you eat and

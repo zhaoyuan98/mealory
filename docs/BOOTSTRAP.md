@@ -13,27 +13,27 @@ Xcode refuses to open. Pick either path.
 
 ```sh
 brew install xcodegen
-cd FoodMemory
+cd Mealory
 xcodegen generate
-open FoodMemory.xcodeproj
+open Mealory.xcodeproj
 ```
 
 `project.yml` encodes the configuration from
 [plan-phase-1-3.md §1](plan-phase-1-3.md): iOS 26 target, Swift 6 language mode,
 iPhone-only, portrait-only, generated Info.plist.
 
-Once generated, you can commit `FoodMemory.xcodeproj` and stop using XcodeGen — it is
+Once generated, you can commit `Mealory.xcodeproj` and stop using XcodeGen — it is
 a bootstrap, not a dependency.
 
 ### Path B — no extra tools
 
 1. Xcode → File → New → Project → iOS → App
-2. Product Name `FoodMemory`, Interface SwiftUI, Language Swift, Storage **None**,
+2. Product Name `Mealory`, Interface SwiftUI, Language Swift, Storage **None**,
    Testing System **Swift Testing**
-3. Create it **outside** this repo, then move the generated `FoodMemory.xcodeproj`
+3. Create it **outside** this repo, then move the generated `Mealory.xcodeproj`
    into the repo root
-4. Delete the template's `ContentView.swift` and `FoodMemoryApp.swift`
-5. Drag the `FoodMemory/` and `FoodMemoryTests/` folders into the project, choosing
+4. Delete the template's `ContentView.swift` and `MealoryApp.swift`
+5. Drag the `Mealory/` and `MealoryTests/` folders into the project, choosing
    **"Create folder references"** — Xcode 16+ synchronised folder groups mean new
    files on disk appear in the target with no project-file edit
 6. Set the deployment target to 26.0 and Swift Language Version to 6
@@ -41,8 +41,8 @@ a bootstrap, not a dependency.
 ## 2. Build and run
 
 ```sh
-xcodebuild -scheme FoodMemory -destination 'platform=iOS Simulator,name=iPhone 17' build
-xcodebuild -scheme FoodMemory -destination 'platform=iOS Simulator,name=iPhone 17' test
+xcodebuild -scheme Mealory -destination 'platform=iOS Simulator,name=iPhone 17' build
+xcodebuild -scheme Mealory -destination 'platform=iOS Simulator,name=iPhone 17' test
 ```
 
 Or just press ⌘R in Xcode.
@@ -58,7 +58,7 @@ detail screen.
 
 **Photos will be grey placeholders.** Binary image assets could not be authored
 here. To judge the real thing — which is the entire point of M0 — drop five JPEGs into
-`FoodMemory/Resources/Assets.xcassets` named:
+`Mealory/Resources/Assets.xcassets` named:
 
 ```
 sample-ramen   sample-toast   sample-tacos   sample-pizza
@@ -81,7 +81,7 @@ Most likely causes of a build error, in rough order of likelihood:
 ## 5. Signing
 
 Free personal team is sufficient for everything through Phase 7. Set your team in
-Signing & Capabilities; the bundle ID `com.zhaoyuan.foodmemory` may need a suffix if
+Signing & Capabilities; the bundle ID `com.zhaoyuan.mealory` may need a suffix if
 it collides.
 
 CloudKit (Phase 8) requires a **paid** Apple Developer account — a free personal team
