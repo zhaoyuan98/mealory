@@ -11,8 +11,9 @@ devices.
 
 ## Status
 
-**M0 — runnable photo journal with sample data.** Navigation, timeline, detail screen
-and the pure domain layer are written; persistence, camera, AI and location are not.
+**Spec Phase 2 complete (milestones M0–M2).** Journal, detail screen, pure domain layer,
+SwiftData persistence, and create / edit / delete. Camera, AI, location and iCloud sync
+are not built yet.
 
 Authored on Windows, so **nothing here has been compiled yet.** Start with
 [docs/BOOTSTRAP.md](docs/BOOTSTRAP.md).

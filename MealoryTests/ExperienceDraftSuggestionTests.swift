@@ -179,7 +179,7 @@ struct ExperienceSnapshotTests {
             restaurantName: nil,
             coordinate: nil,
             tags: [],
-            photoAssetName: nil
+            photoReference: nil
         )
     }
 }

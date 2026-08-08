@@ -18,9 +18,9 @@ struct ExperienceSnapshot: Identifiable, Hashable, Sendable {
     let coordinate: Coordinate?
     let tags: [String]
 
-    /// M0 debt: an asset-catalog name for the sample data. Becomes the photo store's
-    /// file name at M3, at which point this type stops knowing about Assets.
-    let photoAssetName: String?
+    /// A photo store file name for real records, or an asset-catalog name in Previews.
+    /// `MealPhoto` resolves whichever it is handed.
+    let photoReference: String?
 
     /// Meals can be saved without a name — nothing in the capture flow is mandatory.
     var displayName: String {

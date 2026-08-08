@@ -51,20 +51,28 @@ Or just press ⌘R in Xcode.
 
 Three tabs — Journal, Insights, Discover.
 
-Journal shows five sample meals grouped under "Today" / "Yesterday" / a date, each a
-rounded card with a large photo area, name, restaurant, time and stars. A red circular
-camera button floats bottom-right and opens a stub sheet. Tapping a card pushes a
-detail screen.
+Journal starts **empty**, with a prompt to log the first meal. The red camera button
+bottom-right opens a form: rating first, then food, restaurant, cuisine, meal type,
+date, tags, price and notes. Save, and the meal appears in the journal grouped under
+"Today". Tap it for the detail screen, where Edit and Delete both work. Long-press a
+card in the journal for a Delete shortcut.
 
-**Photos will be grey placeholders.** Binary image assets could not be authored
-here. To judge the real thing — which is the entire point of M0 — drop five JPEGs into
-`Mealory/Resources/Assets.xcassets` named:
+**Fastest way to see it properly:** the ladybug menu top-right (Debug builds only) has
+**Seed sample meals**, which inserts six meals across several days. Two of them share a
+restaurant, so it also exercises dedupe.
+
+Everything survives an app restart. That is the point of this milestone.
+
+**Photos will be grey placeholders** — no camera until M4, and binary image assets
+could not be authored on Windows. To see the journal as a photo journal, drop JPEGs
+into `Mealory/Resources/Assets.xcassets` named:
 
 ```
 sample-ramen   sample-toast   sample-tacos   sample-pizza
 ```
 
-(The third sample meal deliberately has no photo, to exercise the empty state.)
+Those names are used by SwiftUI Previews only. Seeded meals have no photo, because the
+store has nowhere to put one until M3.
 
 ## 4. Expected first-run friction
 
@@ -72,11 +80,20 @@ Most likely causes of a build error, in rough order of likelihood:
 
 - `Tab(...)` in `RootView` — the iOS 18+ `TabView` syntax. If it complains, fall back
   to `.tabItem { Label(...) }`.
+- `@Previewable @State` in `StarRatingPicker` and `MealFormView` previews — iOS 18+.
+  Delete the preview if it fights you; it is not load-bearing.
+- `#Predicate` in the repositories — SwiftData's macro is fussy about captured values.
 - `.background(Color.accentColor, in: .circle)` in `LogFoodButton` — shorthand shape
   syntax. Fall back to `.background(Circle().fill(Color.accentColor))`.
+- `TextField(..., axis: .vertical)` with `lineLimit(3...8)` in `MealFormView`.
+- `Button("...", systemImage:, role:)` — the label+role initialiser is recent.
 - `@Test(arguments:)` tuple destructuring in the Swift Testing files.
 - `Color(.secondarySystemGroupedBackground)` needs UIKit in scope; `import SwiftUI`
   should be enough, but `import UIKit` if not.
+
+Run the tests first (`⌘U`) — they cover the persistence and dedupe logic without any UI,
+so they will tell you whether the model layer is sound before you go hunting through
+view code.
 
 ## 5. Signing
 
@@ -89,11 +106,19 @@ cannot enable iCloud entitlements. Worth confirming before planning that phase.
 
 ## 6. Where to pick up
 
-M0 is done. Next is **M1 — persistence**: `SchemaV1`, the two `@Model` types,
-`ModelContainer` wiring, `ExperienceRepository`, and swapping `SampleData` for
-`@Query`. See [plan-phase-1-3.md §14](plan-phase-1-3.md).
+M0, M1 and M2 are written — spec Phase 1 and Phase 2 complete. Next is **M3 — photos**:
+`PhotoStore` and `FilePhotoStore`, image resizing, EXIF read-then-strip, and the
+`PhotosPicker` import path before the camera. See
+[plan-phase-1-3.md §7 and §14](plan-phase-1-3.md).
+
+Two things to keep in mind while continuing:
 
 The CloudKit schema rules in §4.4 apply from the very first model, five phases before
 sync exists — defaults on every non-optional property, no `@Attribute(.unique)`, every
 relationship optional with an inverse. Retrofitting them later means migrating live
 personal data.
+
+The dirty-field logic in `ExperienceDraft` and `applyingSuggestions(from:)` is already
+written and tested, four milestones before there is any AI to feed it. Do not bypass it
+when wiring the analyzer at Phase 4 — it is what stops a late-arriving suggestion from
+silently overwriting a correction the user just made.

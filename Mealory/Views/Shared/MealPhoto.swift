@@ -5,7 +5,7 @@ import SwiftUI
 /// The missing-photo path is not only for M0's sample data: a meal can legitimately
 /// be saved without a photo, so every photo surface needs this fallback.
 struct MealPhoto: View {
-    let assetName: String?
+    let reference: String?
     var height: CGFloat?
     var cornerRadius: CGFloat = 0
 
@@ -31,13 +31,13 @@ struct MealPhoto: View {
     /// M0 loads from the asset catalog. At M3 this becomes an async read from the
     /// photo store, keyed by file name.
     private var loadedImage: Image? {
-        guard let assetName, !assetName.isEmpty else {
+        guard let reference, !reference.isEmpty else {
             return nil
         }
-        guard UIImage(named: assetName) != nil else {
+        guard UIImage(named: reference) != nil else {
             return nil
         }
-        return Image(assetName)
+        return Image(reference)
     }
 
     private var placeholder: some View {
@@ -56,8 +56,8 @@ struct MealPhoto: View {
 
 #Preview {
     VStack(spacing: 16) {
-        MealPhoto(assetName: nil, height: 200, cornerRadius: 16)
-        MealPhoto(assetName: "missing-asset", height: 120, cornerRadius: 16)
+        MealPhoto(reference: nil, height: 200, cornerRadius: 16)
+        MealPhoto(reference: "missing-asset", height: 120, cornerRadius: 16)
     }
     .padding()
 }

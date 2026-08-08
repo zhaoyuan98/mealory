@@ -6,7 +6,7 @@ struct TimelineCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            MealPhoto(assetName: experience.photoAssetName, height: 240)
+            MealPhoto(reference: experience.photoReference, height: 240)
             details
         }
         .background(Color(.secondarySystemGroupedBackground))
@@ -48,6 +48,6 @@ struct TimelineCard: View {
 }
 
 #Preview {
-    TimelineCard(experience: SampleData.experiences[0])
+    TimelineCard(experience: SampleData.snapshots()[0])
         .padding()
 }

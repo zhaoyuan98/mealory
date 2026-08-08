@@ -255,6 +255,18 @@ Illustrative, not final code — types and annotations are what matter here.
 }
 ```
 
+**Trimmed when this was actually built (M1):** the sketch above listed
+`analysisStateRaw`, `analysisProviderID`, `analysisConfidence` and
+`userEditedFieldsRaw`. None shipped. The first three describe the output of code that
+does not exist yet, so their shape is a guess; the fourth is a property of the draft
+during editing, not of a saved record. They arrive as an additive migration stage in
+Phase 4 — which is exactly what §4.7 exists to make cheap, and getting one real
+migration under our belt at Phase 4 with a handful of test records beats discovering
+migration friction at Phase 8 with years of personal data in the store.
+
+`photoFileName` and `thumbnailData` *did* ship, unused, because their shape is already
+settled by §7 and two nullable columns cost nothing.
+
 ### 4.4 CloudKit constraints, honoured now
 
 CloudKit sync is Phase 8, but its schema rules must be obeyed **from the first
@@ -347,7 +359,9 @@ Mealory/
 ├── Views/
 │   ├── Home/               TimelineView, TimelineRow, LogFoodButton
 │   ├── Capture/            CaptureFlowView, CameraPicker, ConfirmView, RatingControl
-│   ├── Detail/             ExperienceDetailView, ExperienceEditView
+│   ├── Detail/             ExperienceDetailView
+│   ├── Form/               ← ADDED at M2. MealFormView, shared by create and edit
+│   │                         so the two cannot drift apart
 │   ├── Insights/           (Phase 6 — placeholder in Phase 1)
 │   ├── Recommendations/    (Phase 7 — placeholder in Phase 1)
 │   └── Shared/             PhotoThumbnail, StarRatingView, EmptyStateView

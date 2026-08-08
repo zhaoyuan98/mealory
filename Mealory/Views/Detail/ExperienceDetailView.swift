@@ -1,12 +1,25 @@
+import SwiftData
 import SwiftUI
 
 struct ExperienceDetailView: View {
-    let experience: ExperienceSnapshot
+    let experience: FoodExperience
+
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var isEditing = false
+    @State private var editingDraft = ExperienceDraft(timestamp: Date())
+    @State private var isConfirmingDelete = false
+    @State private var saveError: String?
+
+    private var snapshot: ExperienceSnapshot {
+        return experience.snapshot
+    }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                MealPhoto(assetName: experience.photoAssetName, height: 320)
+                MealPhoto(reference: snapshot.photoReference, height: 320)
 
                 VStack(alignment: .leading, spacing: 16) {
                     header
@@ -19,61 +32,99 @@ struct ExperienceDetailView: View {
             }
             .padding(.bottom, 40)
         }
-        .navigationTitle(experience.displayName)
+        .navigationTitle(snapshot.displayName)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                // Editing lands at M2, once there is a real store behind the screen.
-                Button("Edit") {}
-                    .disabled(true)
+                Button("Edit") {
+                    editingDraft = experience.draft
+                    isEditing = true
+                }
             }
         }
+        .sheet(isPresented: $isEditing) {
+            editSheet
+        }
+        .confirmationDialog(
+            "Delete this meal?",
+            isPresented: $isConfirmingDelete,
+            titleVisibility: .visible
+        ) {
+            Button("Delete", role: .destructive, action: deleteExperience)
+        } message: {
+            Text("This cannot be undone.")
+        }
+        .alert("Could not save", isPresented: showingError) {
+            Button("OK") { saveError = nil }
+        } message: {
+            Text(saveError ?? "")
+        }
+    }
+
+    private var editSheet: some View {
+        MealFormView(
+            mode: .edit,
+            draft: $editingDraft,
+            onSave: saveEdits,
+            onCancel: { isEditing = false }
+        )
     }
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(experience.displayName)
+            Text(snapshot.displayName)
                 .font(.title2.weight(.semibold))
-            StarRatingView(rating: experience.rating, size: 16)
+            StarRatingView(rating: snapshot.rating, size: 16)
         }
     }
 
     private var facts: some View {
         VStack(alignment: .leading, spacing: 12) {
-            if let restaurantName = experience.restaurantName, !restaurantName.isEmpty {
+            if let restaurantName = snapshot.restaurantName, !restaurantName.isEmpty {
                 factRow(label: "Restaurant", value: restaurantName, systemImage: "storefront")
             }
             factRow(
                 label: "When",
-                value: DateFormatting.fullTimestamp(experience.timestamp),
+                value: DateFormatting.fullTimestamp(snapshot.timestamp),
                 systemImage: "clock"
             )
-            if let mealType = experience.mealType {
+            if let mealType = snapshot.mealType {
                 factRow(
                     label: "Meal",
                     value: mealType.displayName,
                     systemImage: mealType.systemImageName
                 )
             }
-            if let cuisine = experience.cuisine {
+            if let cuisine = snapshot.cuisine {
                 factRow(label: "Cuisine", value: cuisine, systemImage: "globe")
             }
-            if let category = experience.category {
+            if let category = snapshot.category {
                 factRow(label: "Category", value: category, systemImage: "square.grid.2x2")
             }
-            if let coordinate = experience.coordinate {
+            if let price = PriceFormatting.displayString(
+                minorUnits: experience.priceMinorUnits,
+                currencyCode: experience.currencyCode
+            ) {
+                factRow(label: "Price", value: price, systemImage: "creditcard")
+            }
+            if let coordinate = snapshot.coordinate {
                 factRow(
                     label: "Location",
                     value: formatted(coordinate),
                     systemImage: "mappin.and.ellipse"
                 )
             }
+
+            Button("Delete Meal", systemImage: "trash", role: .destructive) {
+                isConfirmingDelete = true
+            }
+            .padding(.top, 8)
         }
     }
 
     @ViewBuilder
     private var feedbackSection: some View {
-        if let feedback = experience.feedback, !feedback.isEmpty {
+        if let feedback = snapshot.feedback, !feedback.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Notes")
                     .font(.subheadline.weight(.semibold))
@@ -86,7 +137,7 @@ struct ExperienceDetailView: View {
 
     @ViewBuilder
     private var tagsSection: some View {
-        if !experience.tags.isEmpty {
+        if !snapshot.tags.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Tags")
                     .font(.subheadline.weight(.semibold))
@@ -102,7 +153,7 @@ struct ExperienceDetailView: View {
 
     private var tagRow: some View {
         HStack(spacing: 6) {
-            ForEach(experience.tags, id: \.self) { tag in
+            ForEach(snapshot.tags, id: \.self) { tag in
                 TagChip(text: tag)
             }
         }
@@ -110,7 +161,7 @@ struct ExperienceDetailView: View {
 
     private var tagWrap: some View {
         VStack(alignment: .leading, spacing: 6) {
-            ForEach(experience.tags, id: \.self) { tag in
+            ForEach(snapshot.tags, id: \.self) { tag in
                 TagChip(text: tag)
             }
         }
@@ -135,6 +186,35 @@ struct ExperienceDetailView: View {
         let longitude = String(format: "%.4f", coordinate.longitude)
         return "\(latitude), \(longitude)"
     }
+
+    private var showingError: Binding<Bool> {
+        return Binding(
+            get: { return saveError != nil },
+            set: { isShowing in
+                if !isShowing {
+                    saveError = nil
+                }
+            }
+        )
+    }
+
+    private func saveEdits() {
+        do {
+            try ExperienceRepository(context: context).update(experience, from: editingDraft)
+            isEditing = false
+        } catch {
+            saveError = error.localizedDescription
+        }
+    }
+
+    private func deleteExperience() {
+        do {
+            try ExperienceRepository(context: context).delete(experience)
+            dismiss()
+        } catch {
+            saveError = error.localizedDescription
+        }
+    }
 }
 
 struct TagChip: View {
@@ -150,7 +230,12 @@ struct TagChip: View {
 }
 
 #Preview {
-    NavigationStack {
-        ExperienceDetailView(experience: SampleData.experiences[0])
+    let container = PreviewData.container()
+    let experiences = try? ExperienceRepository(context: container.mainContext).allExperiences()
+    return NavigationStack {
+        if let first = experiences?.first {
+            ExperienceDetailView(experience: first)
+        }
     }
+    .modelContainer(container)
 }
