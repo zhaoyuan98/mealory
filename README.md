@@ -30,6 +30,9 @@ Written but **never compiled** — every line was authored on a Windows machine 
 Xcode available. Expect first-build errors; see
 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) §6.
 
+CI builds and tests on a GitHub-hosted macOS runner, so compile errors can be collected
+without a Mac: trigger **Build and test** from the Actions tab and read the run summary.
+
 | Phase | Scope | State |
 |---|---|---|
 | 1 | Xcode project, SwiftUI navigation, placeholder screens | ✅ written |

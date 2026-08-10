@@ -30,8 +30,4 @@ struct ExperienceSnapshot: Identifiable, Hashable, Sendable {
         }
         return trimmed
     }
-
-    var hasRating: Bool {
-        return rating != nil
-    }
 }

@@ -1,0 +1,133 @@
+name: Build and test
+
+# Runs on GitHub's macOS runners, which ship Xcode — so this compiles and tests the
+# project without needing a Mac to hand. Push, then read the logs.
+#
+# Note on cost: macOS runner minutes bill at 10x on private repositories. This
+# deliberately does not run on every branch push or pull request; use the manual
+# trigger while iterating.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      deployment_target:
+        description: >-
+          iOS deployment target override. Nothing in the code requires iOS 26 yet,
+          so lowering this lets the build succeed on runners without the iOS 26 SDK.
+          Leave blank to use project.yml's value (26.0).
+        required: false
+        default: "18.0"
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: macos-latest
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Diagnostic, and the first thing to read if anything below fails: it shows
+      # which Xcode and which iOS SDKs the runner actually has.
+      - name: Report the runner toolchain
+        run: |
+          sw_vers
+          echo "--- installed Xcodes ---"
+          ls -d /Applications/Xcode*.app 2>/dev/null || echo "none matched"
+          echo "--- active xcodebuild ---"
+          xcodebuild -version
+          echo "--- iOS SDKs ---"
+          xcodebuild -showsdks 2>/dev/null | grep -i ios || echo "no iOS SDKs listed"
+
+      - name: Select the newest installed Xcode
+        run: |
+          newest=$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -n 1)
+          if [ -n "$newest" ]; then
+            echo "Selecting $newest"
+            sudo xcode-select -s "$newest"
+          fi
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate the Xcode project
+        run: xcodegen generate
+
+      # Device names change between Xcode releases, so discover one rather than
+      # hardcoding a guess that breaks on the next runner image.
+      - name: Pick a simulator
+        id: sim
+        run: |
+          echo "--- available devices ---"
+          xcrun simctl list devices available
+          name=$(xcrun simctl list devices available \
+            | grep -oE 'iPhone [0-9A-Za-z ]+' \
+            | sed 's/[[:space:]]*$//' \
+            | head -n 1)
+          if [ -z "$name" ]; then
+            echo "::error::No iPhone simulator available on this runner"
+            exit 1
+          fi
+          echo "Using simulator: $name"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+
+      - name: Resolve build settings
+        id: settings
+        run: |
+          target="${{ github.event.inputs.deployment_target }}"
+          if [ -z "$target" ]; then
+            target="18.0"
+          fi
+          echo "Deployment target for this run: $target"
+          echo "target=$target" >> "$GITHUB_OUTPUT"
+
+      # Build the test target too, so compile errors in tests surface here rather
+      # than only when the test action runs.
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project Mealory.xcodeproj \
+            -scheme Mealory \
+            -destination "platform=iOS Simulator,OS=latest,name=${{ steps.sim.outputs.name }}" \
+            -skipMacroValidation \
+            IPHONEOS_DEPLOYMENT_TARGET=${{ steps.settings.outputs.target }} \
+            build-for-testing 2>&1 | tee build.log
+
+      - name: Test
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project Mealory.xcodeproj \
+            -scheme Mealory \
+            -destination "platform=iOS Simulator,OS=latest,name=${{ steps.sim.outputs.name }}" \
+            -skipMacroValidation \
+            IPHONEOS_DEPLOYMENT_TARGET=${{ steps.settings.outputs.target }} \
+            test-without-building 2>&1 | tee test.log
+
+      # Compile errors are easier to read out of the raw log than the web UI.
+      - name: Summarise failures
+        if: failure()
+        run: |
+          echo "### Compile errors" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          grep -hE '(error|warning): ' build.log test.log 2>/dev/null \
+            | sort -u | head -n 100 >> "$GITHUB_STEP_SUMMARY" || echo "none matched" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs
+          path: |
+            build.log
+            test.log
+          if-no-files-found: ignore
+          retention-days: 14

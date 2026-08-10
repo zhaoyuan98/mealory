@@ -7,6 +7,11 @@ ones with fixes.
 
 Read §1–§5 once in order. After that, §7 onwards is reference.
 
+**Shortcut worth knowing before you start:** you can get the compile errors *without*
+setting any of this up. Trigger the CI workflow from the repository's Actions tab and it
+builds and tests on a GitHub-hosted macOS runner, then lists every error in the run summary.
+See §6.1.
+
 **Contents**
 
 1. [Prerequisites](#1-prerequisites)
@@ -334,6 +339,8 @@ not verify without a compiler — the surrounding logic is unaffected either way
 | `Button(_:systemImage:role:)` | Several views | Use `Button(role:) { … } label: { Label(…) }` |
 | `@Test(arguments:)` tuple mismatch | Test files | Swap the tuple array for `zip(inputs, expected)` |
 | `Color(.secondarySystemGroupedBackground)` | `TimelineCard`, `TagChip` | Add `import UIKit` |
+| `ModelConfiguration(schema:isStoredInMemoryOnly:)` no such initialiser | `App/ModelContainerFactory.swift` | Use `ModelConfiguration(for: FoodExperience.self, Restaurant.self, isStoredInMemoryOnly: true)` instead |
+| `CaptureModel()` in a `@State` default value | `Views/Capture/CaptureFlowView.swift` | It is `@MainActor`; if Swift 6 objects, mark its `init` `nonisolated` — it only assigns a value type |
 | Crash the instant the camera opens | — | `NSCameraUsageDescription` missing from Info.plist (§3 Path B step 7) |
 | `#Preview` crashes in the canvas | Previews using `PreviewData` | Previews build a real in-memory container; check the Preview device runs iOS 26 |
 
@@ -345,6 +352,30 @@ Two general notes:
   is almost always to pass a value type across the boundary rather than to add
   `@unchecked Sendable`. `@Model` objects are not `Sendable` and must not cross actors —
   that is what `ExperienceSnapshot` and `ExperienceDraft` exist for.
+
+### 6.1 Let CI find the errors for you
+
+There is a GitHub Actions workflow at
+[`.github/workflows/ci.yml`](../.github/workflows/ci.yml) that builds and tests on a
+GitHub-hosted macOS runner. **You do not need a Mac to get compile errors out of it** — push
+to `main`, or trigger it manually from the Actions tab, and read the run summary.
+
+On failure it writes a de-duplicated list of every `error:` line into the run summary, and
+uploads the full `build.log` and `test.log` as artifacts. That list is the fastest thing to
+hand back for fixing.
+
+Two deliberate choices in it:
+
+**It defaults the deployment target to iOS 18.0, not 26.0.** Nothing in the code today
+actually needs iOS 26 — the target exists for Phase 4's Foundation Models work. Overriding
+it means CI still compiles on runner images that lack the iOS 26 SDK, which is the
+difference between useful feedback and a red X for environment reasons. Pass a different
+value via the manual trigger's input once runners have Xcode 26. Note the trade: a green CI
+run proves the code compiles, not that it compiles *against the iOS 26 SDK*.
+
+**It does not run on every branch or pull request.** macOS runner minutes bill at 10x on
+private repositories, so a full build and test run costs a noticeable slice of a free
+allowance. Use the manual trigger while iterating.
 
 ---
 

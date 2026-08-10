@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Renders whatever photo bytes are to hand, degrading to a placeholder when there are
 /// none — a meal without a photo is a legitimate record, not an error state.
